@@ -1,0 +1,61 @@
+{
+  "name": "dsh-travel-plan",
+  "version": "0.1.0",
+  "description": "DeepSeek Harness bundle: plan-travel-guide skill plus Xiaohongshu/Douyin/Weibo/Bilibili discovery, POI verification, and day-by-day route clustering.",
+  "type": "module",
+  "license": "MIT",
+  "author": "cosmic-snail",
+  "engines": {
+    "node": "^22.19.0 || >=24.0.0"
+  },
+  "keywords": [
+    "dsh-plugin",
+    "deepseek-harness",
+    "travel",
+    "skill",
+    "xiaohongshu"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cosmic-snail/dsh-travel-plan.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cosmic-snail/dsh-travel-plan/issues"
+  },
+  "homepage": "https://github.com/cosmic-snail/dsh-travel-plan#readme",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "cordis.patch.yml",
+    "skill"
+  ],
+  "scripts": {
+    "build": "tsdown --config tsdown.prepare.config.ts"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "peerDependencies": {
+    "@deepseek-ai/cordis": "*",
+    "@deepseek-ai/dsh-skill": "*",
+    "@deepseek-ai/dsh-tools": "*",
+    "@deepseek-ai/dsh-web": "*",
+    "@deepseek-ai/schemastery": "*"
+  },
+  "peerDependenciesMeta": {
+    "@deepseek-ai/dsh-web": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "tsdown": "^0.22.2"
+  }
+}
