@@ -1,40 +1,57 @@
 # dsh-travel-plan
 
-DeepSeek Harness bundle that ports [TravelPlan-Skill](https://github.com/cosmic-snail/TravelPlan-Skill) onto dsh: a `plan-travel-guide` skill plus tools for Xiaohongshu / Douyin / Weibo / Bilibili discovery, POI verification, and geographic day planning.
+给 DeepSeek Harness 加一套**能照着走的旅行攻略**：输入目的地和日期，先从小红书、抖音、微博、B站看这个主题在当地怎么玩，再核验营业时间和活动日期，最后排出按天路线。
 
-Topic: [`dsh-plugin`](https://github.com/topics/dsh-plugin)
+不是城市介绍，也不是「附近有哪些商场」。最终固定两段：
 
-## Install
+1. **完整 POI 总表** — 具体店名、楼层、机位、餐厅，带来源和主题证据
+2. **按天行程** — 上午 / 午餐 / 下午 / 晚餐 / 晚上，外加 TopK 备选
 
-Needs [Node.js](https://nodejs.org/) `^22.19 || >=24` and the [dsh CLI](https://github.com/deepseek-ai/deepseek-harness). The Web UI / headless profiles already provide `ctx.web`.
+仓库：[github.com/cosmic-snail/dsh-travel-plan](https://github.com/cosmic-snail/dsh-travel-plan) · 标签 [`dsh-plugin`](https://github.com/topics/dsh-plugin)
+
+## 一眼看懂：它解决什么
+
+直接对模型说「帮我做攻略」，常见结果是百科式介绍、只写到街区/商场、营业时间过时、主题被套成固定模板（比如「二次元 = 谷子店」）。
+
+这个插件把流程钉死：
+
+| 常见问题 | 这个插件怎么处理 |
+|---|---|
+| 空泛的城市介绍 | 只输出 POI 表和按天行程，要求具体店、具体机位 |
+| 套全国通用模板 | 先搜「这个主题在这里通常怎么玩」，按当地帖子建主题画像 |
+| 小红书热帖当事实 | 社交结果标成「搜索结果摘要」；营业时间、闭店、展期走核验 |
+| 一天折返半个城 | 按区域聚类，同区串联 |
+| 只有一个午餐推荐 | 每个决策位给 TopK：本地 / 平价 / 咖啡 / 机位都有替换 |
+
+适合：「上海南京路一天，五个人，二次元，不自驾」「香港旺角两天，复古文艺探店」。
+
+不适合：只问某家店今天开不开；只要一段营销文案；完全离线、不能搜公开网页。
+
+## 安装
+
+需要 [Node.js](https://nodejs.org/) `^22.19 || >=24` 和 [dsh CLI](https://github.com/deepseek-ai/deepseek-harness)。Web UI / headless 默认带网页搜索。
 
 ```sh
 dsh plugin --profile web add github:cosmic-snail/dsh-travel-plan
 dsh web
 ```
 
-Headless:
+无头：
 
 ```sh
 dsh plugin --profile headless add github:cosmic-snail/dsh-travel-plan
 dsh --profile headless "使用 /plan-travel-guide，帮我规划 2026-10-03 一天，地点围绕上海南京路。五个人，不自驾，中等预算，节奏适中，主题二次元。"
 ```
 
-This git install ships prebuilt `lib/`, so you do not need `allowBuilds`. To remove:
+Git 安装已带预构建 `lib/`，**不用** `allowBuilds`。卸载：
 
 ```sh
 dsh plugin --profile web remove dsh-travel-plan
 ```
 
-From a local checkout (after `pnpm install && pnpm build`):
+## 怎么用
 
-```sh
-dsh plugin --profile web add /absolute/path/to/dsh-travel-plan
-```
-
-## Use
-
-In a session:
+会话里点名 skill：
 
 ```
 使用 /plan-travel-guide，帮我规划 2026-10-03 到 2026-10-05 的旅行攻略。
@@ -47,22 +64,22 @@ In a session:
 主题：二次元、复古文艺探店
 ```
 
-The skill catalog also matches destination/date travel-guide tasks. Final replies have exactly two top-level sections: `1）完整 POI 总表` and `2）按天行程`.
+必填：目的地、开始日期、结束日期。人数、预算、主题、是否自驾等缺了会用合理默认值，不会为这些停下来追问。
 
-## What it registers
+## 它往 Harness 里加了什么
 
-| Kind | Name | Role |
+| 类型 | 名称 | 作用 |
 |---|---|---|
-| Skill | `plan-travel-guide` | Theme reconnaissance, evidence matrix, POI table, day itinerary |
-| Tool | `travel_search_social` | Platform-led search (Xiaohongshu, Douyin, Weibo, Bilibili, web) |
-| Tool | `travel_verify_poi` | Address, hours, open/closed, booking, tickets, event dates |
-| Tool | `travel_plan_route` | Cluster POIs by area into morning/lunch/afternoon/dinner/evening |
+| Skill | `plan-travel-guide` | 工作流和输出格式：主题发现 → 核验 → 排程 |
+| 工具 | `travel_search_social` | 按平台搜小红书 / 抖音 / 微博 / B站 / 公开网页 |
+| 工具 | `travel_verify_poi` | 核验地址、营业时间、开闭店、预约、票务、活动日期 |
+| 工具 | `travel_plan_route` | 按区域聚类，填上午到晚上的时段 |
 
-Social hits are labeled `搜索结果摘要`. Time-sensitive facts go through `travel_verify_poi` / `web_fetch`. The plugin does not invent source links.
+社交帖只当发现信号。打不开的帖子不会假装读过，也不会编造链接。
 
-## Config
+## 配置
 
-Override the bundle row in the profile's `cordis.patch.yml` (patch replaces the whole `config`; restate every key you set):
+在 profile 的 `cordis.patch.yml` 里覆盖这一行（patch 替换整段 `config`，改了就要把用到的键写全）：
 
 ```yaml
 - id: travel-planner
@@ -73,30 +90,30 @@ Override the bundle row in the profile's `cordis.patch.yml` (patch replaces the 
     fetchMaxChars: 8000
 ```
 
-| Field | Default | Meaning |
+| 字段 | 默认 | 含义 |
 |---|---|---|
-| `searchMaxResults` | `8` | Source cap per platform search |
-| `searchTimeoutMs` | `30000` | Timeout for `travel_search_social` (ms) |
-| `verifyTimeoutMs` | `45000` | Timeout for `travel_verify_poi` (ms) |
-| `fetchMaxChars` | `8000` | Character cap on an optional fetched page |
+| `searchMaxResults` | `8` | 每个平台一次搜索返回的来源上限 |
+| `searchTimeoutMs` | `30000` | `travel_search_social` 超时（毫秒） |
+| `verifyTimeoutMs` | `45000` | `travel_verify_poi` 超时（毫秒） |
+| `fetchMaxChars` | `8000` | 核验时抓取页面的字符上限 |
 
-Without a usable web search provider, the skill and `travel_plan_route` still load; the two search tools do not.
+没有可用的网页搜索提供方时，skill 和 `travel_plan_route` 仍会加载，两个搜索类工具不会出现。
 
-## Develop inside a Harness checkout
+## 在 Harness 源码树里开发
 
-This directory can live next to a DeepSeek Harness source tree. Load TypeScript directly:
+把本目录放在 DeepSeek Harness checkout 旁，可直接加载 TypeScript：
 
 ```sh
 pnpm dsh web --patch ./travel-plugin/cordis.yml
 ```
 
-`cordis.yml` uses an absolute path to `src/index.ts`. Rebuild `lib/` before publishing:
+`cordis.yml` 里是 `src/index.ts` 的绝对路径。发布前重新构建：
 
 ```sh
 pnpm install
 pnpm build
 ```
 
-## Credit
+## 来源
 
-Workflow and output format follow [TravelPlan-Skill](https://github.com/cosmic-snail/TravelPlan-Skill). Plugin wiring follows the [dsh publish tutorial](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md).
+工作流和输出格式来自 [TravelPlan-Skill](https://github.com/cosmic-snail/TravelPlan-Skill)。打包方式见 [dsh 插件发布教程](https://github.com/deepseek-ai/deepseek-harness/blob/master/docs/user/develop/basic/publish.md)。
