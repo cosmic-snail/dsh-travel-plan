@@ -7,6 +7,8 @@
 1. **完整 POI 总表** — 具体店名、楼层、机位、餐厅，带来源和主题证据
 2. **按天行程** — 上午 / 午餐 / 下午 / 晚餐 / 晚上，外加 TopK 备选
 
+**POI（Point of Interest，兴趣点）** 是地图上一个有位置、能点名的地方：某家店、某个机位、某家餐厅，不是「南京路」「某商场」这种片区。一条 POI 通常带名称、类别、地址、营业时间。攻略做到这个粒度，行程才能照着走。流程就是三步：社交帖里把点挖出来（鲜活但不结构化）→ 核验开闭店和展期 → 按区域串成一天。
+
 仓库：[github.com/cosmic-snail/dsh-travel-plan](https://github.com/cosmic-snail/dsh-travel-plan) · 标签 [`dsh-plugin`](https://github.com/topics/dsh-plugin)
 
 ## 一眼看懂：它解决什么
