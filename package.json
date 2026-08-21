@@ -1,7 +1,7 @@
 {
   "name": "dsh-travel-plan",
-  "version": "0.1.0",
-  "description": "DeepSeek Harness bundle: plan-travel-guide skill plus Xiaohongshu/Douyin/Weibo/Bilibili discovery, POI verification, and day-by-day route clustering.",
+  "version": "0.2.0",
+  "description": "DeepSeek Harness bundle: plan-travel-guide skill with map/OTA/ticketing catalog sweep, Xiaohongshu/Douyin/Weibo/Bilibili discovery, POI verification, and day-by-day route clustering.",
   "type": "module",
   "license": "MIT",
   "author": "cosmic-snail",

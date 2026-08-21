@@ -5,6 +5,7 @@ import type {} from '@deepseek-ai/dsh-web'
 import { Config, resolveConfig } from './config.ts'
 import { travelSkill } from './skill.ts'
 import { registerRouteTool } from './tools/route.ts'
+import { registerCatalogSearchTool } from './tools/search-catalog.ts'
 import { registerSocialSearchTool } from './tools/search-social.ts'
 import { registerPoiVerifyTool } from './tools/verify-poi.ts'
 
@@ -26,6 +27,7 @@ export function apply(ctx: Context, config: Config = Config({})): void {
   ctx.skills.register(travelSkill)
   registerRouteTool(ctx, resolved)
   ctx.inject(['web'], (webCtx) => {
+    registerCatalogSearchTool(webCtx, resolved)
     registerSocialSearchTool(webCtx, resolved)
     registerPoiVerifyTool(webCtx, resolved)
   })

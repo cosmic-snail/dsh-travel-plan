@@ -10,7 +10,16 @@ import {
   requireNonEmpty,
 } from '../sources.ts'
 
-const FACTS = ['address', 'hours', 'status', 'booking', 'tickets', 'event-dates'] as const
+const FACTS = [
+  'address',
+  'hours',
+  'status',
+  'booking',
+  'tickets',
+  'event-dates',
+  'sessions',
+  'restrictions',
+] as const
 
 const FACT_QUERIES: Record<(typeof FACTS)[number], string> = {
   address: '地址 怎么去',
@@ -19,6 +28,8 @@ const FACT_QUERIES: Record<(typeof FACTS)[number], string> = {
   booking: '预约 排队 等位',
   tickets: '门票 票务 预约入场 last entry',
   'event-dates': '展期 快闪 活动日期 开放时间',
+  sessions: '场次 排期 演出时间 开放场次 session showtime',
+  restrictions: '年龄限制 身高限制 孕妇 心脏病 宠物过敏 着装 last entry',
 }
 
 /**
@@ -31,13 +42,13 @@ export function registerPoiVerifyTool(ctx: Context, config: Config): void {
     name: 'travel_verify_poi',
     description:
       'Verify time-sensitive POI facts from public web search (and an optional official URL). '
-      + 'Use after social discovery, before putting a POI on the itinerary. '
-      + 'Returns evidence snippets; interpret conflicts as uncertain rather than inventing hours.',
+      + 'Use after catalog and social discovery, before putting a POI on the itinerary. '
+      + 'Returns evidence snippets; interpret conflicts as uncertain rather than inventing hours or session times.',
     parameters: {
       name: {
         type: 'string',
         required: true,
-        description: 'Concrete venue, shop, exhibition, or scene name.',
+        description: 'Concrete venue, shop, exhibition, show, activity, or scene name.',
       },
       area: {
         type: 'string',
@@ -50,7 +61,7 @@ export function registerPoiVerifyTool(ctx: Context, config: Config): void {
       facts: {
         type: 'array',
         items: { type: 'string', enum: FACTS },
-        description: 'Facts to check. Default: address, hours, and open/closed status.',
+        description: 'Facts to check. Default: address, hours, and open/closed status. Add sessions and restrictions for shows, immersive, sports, pet cafes, and ticketed venues.',
       },
       url: {
         type: 'string',
@@ -107,7 +118,7 @@ export function registerPoiVerifyTool(ctx: Context, config: Config): void {
       const place = area === undefined ? name : `${name} ${area}`
 
       const checks = await Promise.all(facts.map(async (fact) => {
-        const extra = fact === 'event-dates' && dates !== undefined ? dates : ''
+        const extra = (fact === 'event-dates' || fact === 'sessions') && dates !== undefined ? dates : ''
         const query = [place, FACT_QUERIES[fact], extra].filter(part => part.length > 0).join(' ')
         const result = await ctx.web.search(
           { query, maxResults: config.searchMaxResults },
@@ -168,7 +179,7 @@ function renderVerify(value: {
     value.area !== undefined ? `Area: ${value.area}` : undefined,
     value.dates !== undefined ? `Dates: ${value.dates}` : undefined,
     '',
-    'Treat the following as public-web evidence. If sources conflict or only snippets exist, mark the fact uncertain in 注意事项. Do not invent hours, closures, or event dates.',
+    'Treat the following as public-web evidence. If sources conflict or only snippets exist, mark the fact uncertain in 注意事项. Do not invent hours, closures, session times, or event dates.',
   ].filter((line): line is string => line !== undefined)
 
   const checks = value.checks.map((check) => {

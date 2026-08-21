@@ -6,8 +6,9 @@ import { requireNonEmpty } from '../sources.ts'
 const PACES = ['relaxed', 'moderate', 'packed'] as const
 const SLOTS = ['morning', 'lunch', 'afternoon', 'dinner', 'evening'] as const
 const POI_TYPES = [
-  '景点', '餐厅', '小吃', '咖啡', '商店', '市集', '展览', '夜生活',
-  '街区', '周边游', '机位', '巡礼', '取景地', '活动', '其他',
+  '景点', '餐厅', '小吃', '咖啡', '商店', '市集', '展览',
+  '演出', '剧场', '沉浸体验', '宠物咖', '运动娱乐', '手作', '桌游密室',
+  '夜生活', '街区', '周边游', '机位', '巡礼', '取景地', '活动', '其他',
 ] as const
 
 type Pace = (typeof PACES)[number]
@@ -45,6 +46,13 @@ const SLOT_PREFERENCE: Record<PoiType, readonly Slot[]> = {
   商店: ['afternoon', 'morning'],
   市集: ['afternoon', 'evening'],
   展览: ['morning', 'afternoon'],
+  演出: ['evening', 'afternoon'],
+  剧场: ['evening', 'afternoon'],
+  沉浸体验: ['afternoon', 'evening', 'morning'],
+  宠物咖: ['afternoon', 'morning'],
+  运动娱乐: ['afternoon', 'morning'],
+  手作: ['afternoon', 'morning'],
+  桌游密室: ['afternoon', 'evening'],
   夜生活: ['evening'],
   街区: ['morning', 'afternoon'],
   周边游: ['morning', 'afternoon'],
@@ -123,7 +131,7 @@ export function registerRouteTool(ctx: Context, config: Config): void {
     description:
       'Cluster verified POIs by area and fill morning/lunch/afternoon/dinner/evening slots. '
       + 'Call this after verification. The result is a geographic skeleton; you still write '
-      + '`1）完整 POI 总表` and `2）按天行程` with TopK backups.',
+      + '`1）完整 POI 总表` and `2）按天行程` with TopK backups for meals, shopping, activities, and shows.',
     parameters: {
       days: {
         type: 'integer',
@@ -351,7 +359,7 @@ function renderRoute(value: {
   return [
     transit,
     '',
-    'This is a geographic skeleton. Write the user-facing answer as exactly two top-level sections: `1）完整 POI 总表` and `2）按天行程`, including TopK backups. Every scheduled POI must appear in the table.',
+    'This is a geographic skeleton. Write the user-facing answer as exactly two top-level sections: `1）完整 POI 总表` and `2）按天行程`, including TopK backups for meals, shopping, activities/experiences, shows/exhibitions, and scenes. Every scheduled POI must appear in the table.',
     '',
     ...dayBlocks,
     '',

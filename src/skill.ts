@@ -11,7 +11,7 @@ export const travelSkillResourceBase = {
 } as const
 
 const DESCRIPTION =
-  'Use when planning destination/date-based travel guides that need current social-platform discovery from 小红书, Rednote, 抖音, 微博/新浪, B站, web search, maps, dense POI tables, TopK choices, travel themes, restaurants, cafes, shops, attractions, scene/photo spots, and day-by-day route planning.'
+  'Use when planning destination/date-based travel guides that need current social-platform, map, OTA, ticketing, and local web discovery for dense POI tables, TopK choices, travel themes, restaurants, cafes, shops, attractions, shows, activities, exhibitions, scene/photo spots, and day-by-day routes.'
 
 /**
  * Strip YAML frontmatter so the model sees only the instruction body.

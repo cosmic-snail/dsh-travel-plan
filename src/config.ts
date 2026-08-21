@@ -4,7 +4,7 @@ import Schema from '@deepseek-ai/schemastery'
 export interface Config {
   /** Upper bound on sources returned by one platform search. */
   readonly searchMaxResults: number
-  /** Cooperative timeout (ms) for `travel_search_social`. */
+  /** Cooperative timeout (ms) for `travel_search_social` and `travel_search_catalog`. */
   readonly searchTimeoutMs: number
   /** Cooperative timeout (ms) for `travel_verify_poi`. */
   readonly verifyTimeoutMs: number

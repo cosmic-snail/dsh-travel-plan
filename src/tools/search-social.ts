@@ -16,8 +16,8 @@ export function registerSocialSearchTool(ctx: Context, config: Config): void {
   ctx.tools.register(defineTool({
     name: 'travel_search_social',
     description:
-      'Search current public results for a travel theme or POI probe on 小红书, 抖音, 微博, B站, or the open web. '
-      + 'Use this for platform-led theme discovery before picking POIs. Results are search snippets, not full posts.',
+      'Search current public results for a travel theme or POI probe on 小红书, 抖音, 微博, B站, Instagram, YouTube, Reddit, or the open web. '
+      + 'Use this for platform-led theme discovery. Default all is 小红书+抖音+微博+B站+web. Results are search snippets, not full posts.',
     parameters: {
       destination: {
         type: 'string',
@@ -32,7 +32,7 @@ export function registerSocialSearchTool(ctx: Context, config: Config): void {
       platform: {
         type: 'string',
         enum: PLATFORM_ENUM,
-        description: 'Discovery family. Default all (小红书 + 抖音 + 微博 + B站 + web).',
+        description: 'Discovery family. Default all (小红书 + 抖音 + 微博 + B站 + web). Use instagram/youtube/reddit for non-CN destinations.',
       },
       area: {
         type: 'string',
